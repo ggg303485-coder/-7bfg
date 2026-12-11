@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d0f17" />
+  <title>Расписание 8-А • Пн–Пт</title>
+  <style>
+    :root {
+      --bg: #0d0f17;
+      --surface: #151824;
+      --card: #1c2030;
+      --card-hover: #24293d;
+      --text: #f4f6fb;
+      --muted: #939cb3;
+      --accent: #6d5dfc;
+      --accent-soft: rgba(109, 93, 252, 0.18);
+      --live: #22c55e;
+      --live-bg: rgba(34, 197, 94, 0.14);
+      --warn: #fbbf24;
+      --warn-bg: rgba(251, 191, 36, 0.14);
+      --line: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 14px;
+      align-self: flex-start;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .clock {
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 10px;
+      white-space: nowrap;
+    }
+
+    .days {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .day-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .day-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .today-btn {
+      background: var(--accent-soft);
+      color: #b7aeff;
+      border: none;
+      border-radius: 9px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .row {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 9px 11px;
+      cursor: pointer;
+    }
+
+    .row:active {
+      background: var(--card-hover);
+    }
+
+    .row.now {
+      border-color: var(--live);
+      background: var(--live-bg);
+    }
+
+    .row-top {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .num {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.06);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .row.now .num {
+      background: var(--live);
+      color: #07140b;
+    }
+
+    .subj {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .time {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .room {
+      font-size: 11px;
+      font-weight: 600;
+      color: #cfd6e8;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 4px 7px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .tag-now {
+      display: inline-block;
+      margin-left: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #4ade80;
+      text-transform: uppercase;
+    }
+
+    .tag-note {
+      display: inline-block;
+      margin-left: 5px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--warn);
+      background: var(--warn-bg);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+
+    .hw {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: #c7d0e6;
+      line-height: 1.4;
+    }
+
+    .row.open .hw {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div>
+        <div class="title">Расписание • Пн–Пт</div>
+        <div class="sub">Нажми на урок, чтобы посмотреть ДЗ</div>
+      </div>
+      <div class="clock" id="clock">--:--</div>
+    </div>
+
+    <div class="days" id="days"></div>
+
+    <div class="toolbar">
+      <span id="dayTitle">Понедельник</span>
+      <button class="today-btn" id="todayBtn">Сегодня</button>
+    </div>
+
+    <div class="list" id="list"></div>
+  </div>
+
+  <script>
+    const DATA = {
+      1: {
+        name: "Понедельник",
+        short: "Пн",
+        lessons: [
+          { n: 1, t: "08:00–08:40", r: "каб. 324", s: "Разговоры о важном 8-А", tag: "Внеурочка", hw: "Не задано" },
+          { n: 2, t: "09:00–09:40", r: "каб. 454", s: "Иностранный (английский) язык", tag: "", hw: "Выполнить тест (1 материал к ДЗ)" },
+          { n: 3, t: "10:00–10:40", r: "каб. 324", s: "Комплексный анализ текста", tag: "", hw: "Не задано" },
+          { n: 4, t: "11:00–11:40", r: "каб. 343", s: "География", tag: "", hw: "Устно проанализировать данные карт рис. 50 и 52 на стр. 110 и 112 учебника" },
+          { n: 5, t: "12:00–12:40", r: "каб. 313", s: "Труд (технология)", tag: "", hw: "Ознакомиться с видеоуроком (1 материал к ДЗ)" },
+          { n: 6, t: "13:00–13:40", r: "каб. 303", s: "Химия", tag: "", hw: "См. в дневнике" }
+        ]
+      },
+      2: {
+        name: "Вторник",
+        short: "Вт",
+        lessons: [
+          { n: 1, t: "08:00–08:40", r: "каб. 301", s: "Физика", tag: "", hw: "Повторить понятия: механическая работа, механическая и внутренняя энергия..." },
+          { n: 2, t: "09:00–09:40", r: "каб. 313", s: "Информатика", tag: "НВ", hw: "Выполнить тест. Прочитать п.2.4.1–2.4.2 с. 64–66 (до примера 2). Письменно выполнить задание (2 материала к ДЗ)" },
+          { n: 3, t: "10:00–10:40", r: "каб. 343", s: "География", tag: "", hw: "Прочитать параграф 28. Устно ответить на вопросы 1–7 стр. 107 учебника" },
+          { n: 4, t: "11:00–11:40", r: "каб. 324", s: "Русский язык", tag: "", hw: "Не задано" },
+          { n: 5, t: "12:00–12:40", r: "каб. 350", s: "Алгебра", tag: "", hw: "№ 531; 532(а,б); 556(а)" },
+          { n: 6, t: "13:00–13:40", r: "каб. 310", s: "История", tag: "", hw: "Повторить параграф 3 и изучить первые два пункта из параграфа 4..." },
+          { n: 7, t: "14:00–14:40", r: "каб. 402", s: "Биология", tag: "", hw: "Прочитать § 23. Ответить на вопросы. Знать термины (7 материалов к ДЗ)" }
+        ]
+      },
+      3: {
+        name: "Среда",
+        short: "Ср",
+        lessons: [
+          { n: 1, t: "08:00–08:40", r: "каб. 313", s: "Информатика", tag: "", hw: "Прочитать п.2.4. с. 64–68. Знать понятия конъюнктор, дизъюнктор, инвертор... (1 материал к ДЗ)" },
+          { n: 2, t: "09:00–09:40", r: "каб. 350", s: "Алгебра", tag: "", hw: "П. 21 (выучить формулу корней квадратного уравнения); № 534(а,б); 541(а,б)" },
+          { n: 3, t: "10:00–10:40", r: "каб. 454", s: "Иностранный (английский) язык", tag: "", hw: "Выполнить тест (1 материал к ДЗ)" },
+          { n: 4, t: "11:00–11:40", r: "каб. СЗ-5", s: "Физическая культура", tag: "", hw: "Домашнее задание не задано" },
+          { n: 5, t: "12:00–12:40", r: "каб. 350", s: "Геометрия", tag: "", hw: "№ 686, 689" },
+          { n: 6, t: "13:00–13:40", r: "каб. 112", s: "История", tag: "", hw: "Изучить параграф 4 до конца" },
+          { n: 7, t: "14:00–14:40", r: "каб. 324", s: "Россия — мои горизонты 8-А", tag: "Внеурочка", hw: "Не задано" }
+        ]
+      },
+      4: {
+        name: "Четверг",
+        short: "Чт",
+        lessons: [
+          { n: 1, t: "08:00–08:40", r: "каб. 350", s: "Геометрия", tag: "", hw: "Выполнить задание из прикреплённого файла" },
+          { n: 2, t: "09:00–09:40", r: "каб. 324", s: "Русский язык", tag: "", hw: "У. 192, выделить гр. основу, выполнить все разборы" },
+          { n: 3, t: "10:00–10:40", r: "каб. 303", s: "Химия", tag: "Замена учителя", hw: "По пар. 16 выучить формулы и названия кислот (стр. 75), уметь определять валентность..." },
+          { n: 4, t: "11:00–11:40", r: "каб. 102", s: "История", tag: "", hw: "Изучить параграф 5–6. Подготовиться к опросу" },
+          { n: 5, t: "12:00–12:40", r: "каб. 301", s: "Физика", tag: "", hw: "Прочитать параграфы 23 и 24, выполнить упражнение 20, подготовиться к ответу..." },
+          { n: 6, t: "13:00–13:40", r: "каб. 324", s: "Литература", tag: "", hw: "Доклад по биографии Тургенева" },
+          { n: 7, t: "14:00–14:40", r: "каб. 454", s: "Иностранный (английский) язык", tag: "", hw: "Домашнее задание не задано" }
+        ]
+      },
+      5: {
+        name: "Пятница",
+        short: "Пт",
+        lessons: [
+          { n: 1, t: "08:00–08:40", r: "каб. 350", s: "Алгебра", tag: "", hw: "П. 21 (выучить формулу корней квадратного уравнения); № 534(г,д); 542(б)" },
+          { n: 2, t: "09:00–09:40", r: "каб. 324", s: "Русский язык", tag: "", hw: "У. 194, 195, подготовиться к словарному диктанту 199" },
+          { n: 3, t: "10:00–10:40", r: "каб. 335", s: "Основы безопасности и защиты Родины", tag: "", hw: "Повторить все материалы по АК-74, быть в готовности отвечать на вопросы" },
+          { n: 4, t: "11:00–11:40", r: "каб. 402", s: "Биология", tag: "", hw: "Прочитать § 24. Ответить на вопросы. Знать термины (5 материалов к ДЗ)" },
+          { n: 5, t: "12:00–12:40", r: "каб. 350", s: "Вероятность и статистика", tag: "", hw: "Выполнить тест (1 материал к ДЗ)" },
+          { n: 6, t: "13:00–13:40", r: "каб. 350", s: "Математический практикум", tag: "", hw: "Выполнить задание из прикреплённого файла" },
+          { n: 7, t: "14:00–14:40", r: "каб. 324", s: "Литература", tag: "", hw: "Прочитать повесть Тургенева «Первая любовь»" }
+        ]
+      }
+    };
+
+    const daysEl = document.getElementById("days");
+    const listEl = document.getElementById("list");
+    const dayTitleEl = document.getElementById("dayTitle");
+    const clockEl = document.getElementById("clock");
+    const todayBtn = document.getElementById("todayBtn");
+
+    function mins(str) {
+      const [h, m] = str.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function realWorkday() {
+      const d = new Date().getDay();
+      return d >= 1 && d <= 5 ? d : 1;
+    }
+
+    let activeDay = realWorkday();
+    let openedId = null;
+
+    function renderDays() {
+      daysEl.innerHTML = "";
+      for (let d = 1; d <= 5; d++) {
+        const b = document.createElement("button");
+        b.className = "day-btn" + (d === activeDay ? " active" : "");
+        b.textContent = DATA[d].short;
+        b.onclick = () => {
+          activeDay = d;
+          openedId = null;
+          render();
+        };
+        daysEl.appendChild(b);
+      }
+    }
+
+    function renderLessons() {
+      const now = new Date();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const isToday = activeDay === realWorkday();
+      const dayObj = DATA[activeDay];
+
+      dayTitleEl.textContent = `${dayObj.name} • ${dayObj.lessons.length} ур.`;
+      listEl.innerHTML = "";
+
+      dayObj.lessons.forEach((item) => {
+        const [start, end] = item.t.split("–");
+        const isNow = isToday && nowMins >= mins(start) && nowMins <= mins(end);
+        const id = `${activeDay}-${item.n}`;
+
+        const div = document.createElement("div");
+        div.className = "row" + (isNow ? " now" : "") + (openedId === id ? " open" : "");
+        div.innerHTML = `
+          <div class="row-top">
+            <div class="num">${item.n}</div>
+            <div>
+              <div class="subj">
+                ${item.s}
+                ${isNow ? '<span class="tag-now">Сейчас</span>' : ""}
+                ${item.tag ? `<span class="tag-note">${item.tag}</span>` : ""}
+              </div>
+              <div class="time">${item.t}</div>
+            </div>
+            <div class="room">${item.r}</div>
+          </div>
+          <div class="hw">${item.hw}</div>
+        `;
+        div.onclick = () => {
+          openedId = openedId === id ? null : id;
+          renderLessons();
+        };
+        listEl.appendChild(div);
+      });
+    }
+
+    function renderClock() {
+      const now = new Date();
+      clockEl.textContent = now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function render() {
+      renderDays();
+      renderLessons();
+      renderClock();
+    }
+
+    todayBtn.onclick = () => {
+      activeDay = realWorkday();
+      openedId = null;
+      render();
+    };
+
+    render();
+    setInterval(render, 30000);
+  </script>
+</body>
+</html>
